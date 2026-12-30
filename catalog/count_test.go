@@ -31,6 +31,9 @@ func TestCountsAgree(t *testing.T) {
 				if got := Sequential(tt.books); got != tt.want {
 					t.Errorf("Sequential = %d, want %d", got, tt.want)
 				}
+				if got := WithMutex(tt.books, workers); got != tt.want {
+					t.Errorf("WithMutex = %d, want %d", got, tt.want)
+				}
 				report := Collect(Run(tt.books, workers, nil))
 				if err := report.Verify(tt.books); err != nil {
 					t.Errorf("Verify: %v", err)
@@ -110,4 +113,13 @@ func TestRunPanicsWithoutWorkers(t *testing.T) {
 		}
 	}()
 	Run(snapshot(), 0, nil)
+}
+
+func TestWithMutexPanicsWithoutWorkers(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Fatal("no panic for 0 workers")
+		}
+	}()
+	WithMutex(snapshot(), 0)
 }

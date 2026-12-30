@@ -82,3 +82,25 @@ func (r Report) Verify(books []Book) error {
 	}
 	return nil
 }
+
+func WithMutex(books []Book, workers int) int {
+	if workers < 1 {
+		panic(fmt.Sprintf("catalog: WithMutex needs at least 1 worker, got %d", workers))
+	}
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	count := 0
+	for k := range workers {
+		wg.Go(func() {
+			for i := k; i < len(books); i += workers {
+				if books[i].Available() {
+					mu.Lock()
+					count++
+					mu.Unlock()
+				}
+			}
+		})
+	}
+	wg.Wait()
+	return count
+}
